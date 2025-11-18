@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Step 1 — Blue background with Gold Cross</title>
+<style>
+  :root{
+    --navy: #001f3f;           /* deep navy background */
+    --gold-light: #fff3c6;
+    --gold: #D9A94B;
+    --gold-deep: #b98b2e;
+    --glow: rgba(217,169,75,0.45);
+  }
+
+  html,body{
+    height:100%;
+    margin:0;
+  }
+
+  body{
+    background: var(--navy);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  }
+
+  /* container so cross stays centered and scales nicely */
+  .cross-wrap{
+    width: min(420px, 50vw);
+    aspect-ratio: 1 / 1;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    position:relative;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* SVG fills the container */
+  svg.cross {
+    width: 70%;
+    height: auto;
+    display:block;
+    filter: drop-shadow(0 14px 40px var(--glow));
+    will-change: transform, filter;
+  }
+
+  /* sharp edge look: we use a solid path + inner bevel via another path & gradient */
+  .shine {
+    animation: sweep 3.2s linear infinite;
+    transform-origin: 50% 50%;
+  }
+
+  @keyframes sweep{
+    0%   { filter: drop-shadow(0 8px 18px rgba(217,169,75,0.18)) brightness(0.98); }
+    45%  { filter: drop-shadow(0 22px 60px rgba(255,230,150,0.45)) brightness(1.08); transform: translateY(-2px) scale(1.01); }
+    100% { filter: drop-shadow(0 8px 18px rgba(217,169,75,0.18)) brightness(1); transform: translateY(0) scale(1); }
+  }
+
+  /* crisp edges on dark bg — optional thin stroke */
+  .outline { stroke: rgba(0,0,0,0.18); stroke-width:0.6; }
+
+  /* accessible hidden label for screen readers */
+  .sr-only{
+    position:absolute!important;
+    height:1px;width:1px;
+    overflow:hidden;clip:rect(1px,1px,1px,1px);
+    white-space:nowrap;border:0;padding:0;margin:-1px;
+  }
+
+  /* small responsive tweak */
+  @media (max-width:420px){
+    .cross-wrap{ width: 86vw; }
+    svg.cross{ width: 80%; }
+  }
+</style>
+</head>
+<body>
+  <div class="cross-wrap" role="img" aria-labelledby="crossLabel">
+    <span id="crossLabel" class="sr-only">Gold Christian cross on navy background</span>
+
+    <!-- Inline SVG cross with sharp edges and gold gradient -->
+    <svg class="cross" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="goldGrad" x1="0" x2="1">
+          <stop offset="0" stop-color="#FFF3C6"/>
+          <stop offset="0.45" stop-color="#FFD87A"/>
+          <stop offset="1" stop-color="#D9A94B"/>
+        </linearGradient>
+
+        <!-- subtle inner highlight -->
+        <linearGradient id="glint" x1="0" x2="1">
+          <stop offset="0" stop-color="rgba(255,255,255,0.9)"/>
+          <stop offset="0.35" stop-color="rgba(255,255,255,0.22)"/>
+          <stop offset="1" stop-color="rgba(255,255,255,0)"/>
+        </linearGradient>
+
+        <filter id="edgeSharp" x="-50%" y="-50%" width="200%" height="200%">
+          <!-- small blur to give soft bezel -->
+          <feGaussianBlur stdDeviation="0.6" result="b"/>
+          <feComposite in="SourceGraphic" in2="b" operator="over"/>
+        </filter>
+      </defs>
+
+      <!-- Main blunt/sharp cross body (crisp path) -->
+      <g filter="url(#edgeSharp)">
+        <!-- outer gold -->
+        <path d="M46 5h8v36h36v8H54v36h-8V49H10v-8h36z"
+              fill="url(#goldGrad)" class="outline"/>
+        <!-- inner glint -->
+        <path d="M46 5h8v36h36v8H54v36h-8V49H10v-8h36z"
+              fill="url(#glint)" opacity="0.26" class="shine"/>
+      </g>
+    </svg>
+  </div>
+</body>
+</html>
